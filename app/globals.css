@@ -1,0 +1,681 @@
+@import "tailwindcss";
+
+/* ==========================================================================
+   Dashy design tokens
+   - Preset layer: [data-preset="…"] on <html> → accents, tint hue and photos.
+     Defined in lib/presets.ts and inlined by app/layout.tsx.
+   - Theme layer:  [data-theme="dark" | "light"]  → surfaces, ink, lines.
+     These are built from the preset's --hue and --tint-c (tint strength).
+   - Settings:     data-surface / -density / -motion / -heading plus --radius,
+     --text-scale, --glow and --ring-w (see lib/appearance.ts).
+   Everything downstream reads CSS variables, so a swap is an attribute change.
+   ========================================================================== */
+
+/* ---- Theme layer -------------------------------------------------------- */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: oklch(0.185 calc(0.01 * var(--tint-c)) var(--hue));
+  --solid: oklch(0.222 calc(0.013 * var(--tint-c)) var(--hue));
+  --well-solid: oklch(0.275 calc(0.015 * var(--tint-c)) var(--hue));
+  --glass: oklch(0.222 calc(0.014 * var(--tint-c)) var(--hue) / 0.46);
+  --glass-filter: blur(22px) saturate(1.35) brightness(0.8);
+
+  --well: oklch(0.97 calc(0.01 * var(--tint-c)) var(--hue) / 0.08);
+  --hover: oklch(0.97 calc(0.01 * var(--tint-c)) var(--hue) / 0.08);
+  --well-strong: oklch(0.97 calc(0.01 * var(--tint-c)) var(--hue) / 0.12);
+  --line: oklch(0.97 calc(0.01 * var(--tint-c)) var(--hue) / 0.12);
+  --line-strong: oklch(0.97 calc(0.01 * var(--tint-c)) var(--hue) / 0.22);
+  --edge: rgb(255 255 255 / 0.14);
+  --veil: oklch(0.14 calc(0.01 * var(--tint-c)) var(--hue) / 0.55);
+
+  --ink: oklch(0.97 calc(0.005 * var(--tint-c)) var(--hue));
+  --ink-2: oklch(0.91 calc(0.01 * var(--tint-c)) var(--hue));
+  --muted: oklch(0.84 calc(0.014 * var(--tint-c)) var(--hue));
+  --faint: oklch(0.72 calc(0.014 * var(--tint-c)) var(--hue)); /* placeholders */
+
+  --accent-soft: color-mix(in srgb, var(--accent) 20%, transparent);
+  --accent-text: var(--accent-text-dark);
+  --accent-2-soft: color-mix(in srgb, var(--accent-2) 20%, transparent);
+  --accent-2-text: var(--accent-2-text-dark);
+
+  --good: #63d6bf;
+  --good-soft: rgb(99 214 191 / 0.16);
+  --bad: #ff9b88;
+  --bad-soft: rgb(255 155 136 / 0.15);
+  --warn: #f2c072;
+  --warn-soft: rgb(242 192 114 / 0.16);
+  --info: #9cc9ee;
+  --info-soft: rgb(156 201 238 / 0.15);
+
+  --water: #5fb0e0;
+
+  --area-work: oklch(78% 0.09 250);
+  --area-health: oklch(78% 0.1 160);
+  --area-mind: oklch(82% 0.1 80);
+  --area-learning: oklch(80% 0.09 205);
+  --area-home: oklch(78% 0.1 45);
+
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.25), 0 18px 40px -22px rgb(0 0 0 / 0.7);
+  --shadow-lg: 0 2px 6px rgb(0 0 0 / 0.4), 0 34px 70px -24px rgb(0 0 0 / 0.8);
+
+  --tooltip-bg: oklch(0.965 calc(0.006 * var(--tint-c)) var(--hue));
+  --tooltip-ink: oklch(0.23 calc(0.018 * var(--tint-c)) var(--hue));
+}
+
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: oklch(0.88 calc(0.014 * var(--tint-c)) var(--hue));
+  --solid: oklch(0.975 calc(0.004 * var(--tint-c)) var(--hue));
+  --well-solid: oklch(0.94 calc(0.007 * var(--tint-c)) var(--hue));
+  --glass: oklch(0.975 calc(0.004 * var(--tint-c)) var(--hue) / 0.7);
+  --glass-filter: blur(22px) saturate(1.35) brightness(1.06);
+
+  --well: oklch(0.25 calc(0.025 * var(--tint-c)) var(--hue) / 0.07);
+  --hover: oklch(0.25 calc(0.025 * var(--tint-c)) var(--hue) / 0.06);
+  --well-strong: oklch(0.25 calc(0.025 * var(--tint-c)) var(--hue) / 0.09);
+  --line: oklch(0.25 calc(0.025 * var(--tint-c)) var(--hue) / 0.1);
+  --line-strong: oklch(0.25 calc(0.025 * var(--tint-c)) var(--hue) / 0.2);
+  --edge: rgb(255 255 255 / 0.7);
+  --veil: oklch(0.95 calc(0.008 * var(--tint-c)) var(--hue) / 0.55);
+
+  --ink: oklch(0.235 calc(0.016 * var(--tint-c)) var(--hue));
+  --ink-2: oklch(0.33 calc(0.018 * var(--tint-c)) var(--hue));
+  --muted: oklch(0.4 calc(0.02 * var(--tint-c)) var(--hue));
+  --faint: oklch(0.48 calc(0.02 * var(--tint-c)) var(--hue));
+
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, transparent);
+  --accent-text: var(--accent-text-light);
+  --accent-2-soft: color-mix(in srgb, var(--accent-2) 18%, transparent);
+  --accent-2-text: var(--accent-2-text-light);
+
+  --good: #0d7566;
+  --good-soft: rgb(20 150 130 / 0.13);
+  --bad: #b23b2a;
+  --bad-soft: rgb(200 70 50 / 0.12);
+  --warn: #855600;
+  --warn-soft: rgb(210 150 40 / 0.18);
+  --info: #23628f;
+  --info-soft: rgb(40 110 160 / 0.12);
+
+  --water: #2f7fb5;
+
+  --area-work: oklch(56% 0.11 250);
+  --area-health: oklch(56% 0.11 160);
+  --area-mind: oklch(60% 0.11 75);
+  --area-learning: oklch(56% 0.1 205);
+  --area-home: oklch(58% 0.12 40);
+
+  --shadow: 0 1px 2px rgb(20 24 30 / 0.06), 0 14px 32px -20px rgb(20 24 30 / 0.4);
+  --shadow-lg: 0 2px 6px rgb(20 24 30 / 0.1), 0 34px 70px -26px rgb(20 24 30 / 0.5);
+}
+
+/* ---- Shape / spacing / type scale (theme independent) ------------------- */
+:root {
+  --radius: 16px;
+  --radius-xl: calc(var(--radius) + 6px);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --gap: 14px;
+  --pad: 18px;
+  --frame: 14px;
+  --side-w: 244px;
+  --side-rail: 84px;
+  --topbar-h: 62px;
+  --max: 1440px;
+  --ring-w: 2px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --text-scale: 1;
+  --glow: 0;
+  --heading-face: var(--font-sans-face);
+}
+
+/* ---- Appearance settings --------------------------------------------------- */
+[data-surface="solid"] {
+  --glass: var(--solid);
+  --glass-filter: none;
+}
+[data-density="compact"] {
+  --gap: 10px;
+  --pad: 13px;
+  --frame: 10px;
+  --topbar-h: 56px;
+}
+[data-heading="serif"] {
+  --heading-face: var(--font-serif-face);
+}
+
+/* ---- Tailwind mapping ---------------------------------------------------- */
+@theme inline {
+  --font-sans: var(--font-sans-face), system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-heading: var(--heading-face), var(--font-sans-face), system-ui, sans-serif;
+
+  --breakpoint-tab: 761px;   /* icon rail sidebar, desktop topbar */
+  --breakpoint-lap: 1000px;  /* 3-col Today grid */
+  --breakpoint-desk: 1280px; /* full sidebar, 4-col Today grid */
+
+  --color-bg: var(--bg);
+  --color-glass: var(--glass);
+  --color-solid: var(--solid);
+  --color-well: var(--well);
+  --color-well-solid: var(--well-solid);
+  --color-well-strong: var(--well-strong);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-accent-2: var(--accent-2);
+  --color-accent-2-soft: var(--accent-2-soft);
+  --color-accent-2-text: var(--accent-2-text);
+  --color-on-accent: var(--on-accent);
+  --color-water: var(--water);
+  --color-good: var(--good);
+  --color-good-soft: var(--good-soft);
+  --color-bad: var(--bad);
+  --color-bad-soft: var(--bad-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-tooltip: var(--tooltip-bg);
+  --color-tooltip-ink: var(--tooltip-ink);
+  --color-area-work: var(--area-work);
+  --color-area-health: var(--area-health);
+  --color-area-mind: var(--area-mind);
+  --color-area-learning: var(--area-learning);
+  --color-area-home: var(--area-home);
+
+  --text-2xs: calc(11px * var(--text-scale));
+  --text-xs: calc(12px * var(--text-scale));
+  --text-sm: calc(12.5px * var(--text-scale));
+  --text-md: calc(13.5px * var(--text-scale));
+  --text-base: calc(14px * var(--text-scale));
+  --text-lg: calc(15px * var(--text-scale));
+  --text-xl: calc(17px * var(--text-scale));
+  --text-2xl: calc(20px * var(--text-scale));
+  --text-3xl: calc(22px * var(--text-scale));
+  --text-4xl: calc(26px * var(--text-scale));
+  --text-5xl: calc(34px * var(--text-scale));
+  --text-h1: calc(37px * var(--text-scale));
+
+  --radius-card: var(--radius);
+  --radius-shell: var(--radius-xl);
+  --radius-ctl: var(--radius-md);
+  --radius-btn: var(--radius-sm);
+
+  --shadow-card: var(--shadow);
+  --shadow-pop: var(--shadow-lg);
+
+  --ease-out-soft: var(--ease);
+}
+
+/* Corner radius that follows the Roundness setting: `rr-10` is 10px at the default 16px. */
+@utility rr-* {
+  border-radius: calc(var(--radius) * --value(integer) / 16);
+}
+/* Accent-filled control with the Glow setting's halo. */
+@utility accent-glow {
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.2),
+    0 4px calc(26px * var(--glow)) color-mix(in srgb, var(--accent) calc(70% * var(--glow)), transparent);
+}
+
+/* ---- Base ----------------------------------------------------------------- */
+@layer base {
+  html {
+    background: var(--bg);
+    scrollbar-color: var(--line-strong) transparent;
+    scrollbar-gutter: stable; /* pages with and without a scrollbar line up */
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    min-height: 100dvh;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 500;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    overflow-wrap: break-word; /* a long word may break rather than push the page wider */
+  }
+  :focus-visible {
+    outline: var(--ring-w) solid var(--accent);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--accent-soft);
+  }
+  button {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: default;
+  }
+  input,
+  textarea,
+  select {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* ---- Component recipes ------------------------------------------------------ */
+@layer components {
+  /* Frosted card surface: the core look. */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-filter);
+    backdrop-filter: var(--glass-filter);
+    box-shadow: inset 0 0 0 1px var(--edge), var(--shadow);
+  }
+  /* Opaque popover / menu surface. */
+  .pop {
+    background: var(--solid);
+    box-shadow: inset 0 0 0 1px var(--line), var(--shadow-lg);
+  }
+  /* Native <dialog>, see components/ui/Dialog.tsx. */
+  .dialog {
+    position: fixed;
+    color: var(--ink);
+    background: var(--solid);
+    border-radius: calc(var(--radius) * 1.15);
+    box-shadow: inset 0 0 0 1px var(--line-strong), var(--shadow-lg);
+    overflow: hidden;
+    overscroll-behavior: contain;
+  }
+  .dialog--center {
+    inset: 10px;
+    margin: auto;
+    width: min(500px, 100vw - 20px);
+    height: fit-content;
+    max-height: calc(100dvh - 20px);
+    animation: pop-in 0.18s var(--ease) both;
+  }
+  .dialog--right {
+    inset: 10px 10px 10px auto;
+    width: min(480px, 100vw - 20px);
+    height: auto;
+    max-height: none;
+    animation: slide-in 0.28s var(--ease) both;
+  }
+  .dialog::backdrop {
+    background: var(--veil);
+    animation: fade-in 0.18s var(--ease) both;
+  }
+  /* Glass (backdrop-filter) and animated surfaces each form a stacking context, so a popover
+     inside one would sit under later siblings. Lift whichever surface holds an open popover.
+     Kept in this layer so utilities like the topbar's z-40 still win. */
+  :is(.glass, .rise-in):has(.pop) {
+    position: relative;
+    z-index: 30;
+  }
+  .card {
+    border-radius: var(--radius);
+    padding: var(--pad);
+  }
+  .well-ring {
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+  /* Range input: accent fill up to --fill. */
+  .slider {
+    appearance: none;
+    height: 20px;
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--line-strong) var(--fill)) center / 100% 8px no-repeat;
+    border-radius: 99px;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-thumb {
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 99px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--solid);
+  }
+  .slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--accent);
+    box-shadow: 0 0 0 3px var(--solid);
+  }
+  /* Native colour input as a plain swatch. */
+  .color-swatch {
+    appearance: none;
+    overflow: hidden;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: 0 0 0 1px var(--line-strong);
+    cursor: pointer;
+  }
+  .color-swatch::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+  .color-swatch::-webkit-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+  .color-swatch::-moz-color-swatch {
+    border: 0;
+    border-radius: 0;
+  }
+  /* Uppercase card title. */
+  .eyebrow {
+    font-size: var(--text-sm);
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    color: var(--ink-2);
+  }
+  .label-caps {
+    font-size: var(--text-2xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  /* Filter chips: one sideways-scrolling row on phones, wrapping rows on wider screens. */
+  .chip-row {
+    display: flex;
+    gap: 6px;
+    min-width: 0;
+    overflow-x: auto;
+    scrollbar-width: none;
+    /* Room for the focus outline, which the scrolling would cut off. */
+    margin: -4px;
+    padding: 4px;
+  }
+  @media (width >= 761px) {
+    .chip-row {
+      flex-wrap: wrap;
+      overflow-x: visible;
+    }
+  }
+  .scroll-thin {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line-strong) transparent;
+  }
+}
+
+/* ---- Restoring saved data -------------------------------------------------- */
+/* Set by a script in <head>, removed by DataProvider (see lib/restore.ts). In the top bar only the parts
+   marked data-saved show the user's data. The animation shows the page
+   anyway after three seconds, in case the app's JavaScript never loads. */
+[data-restoring] :is(main, .shell__side, [data-saved]) {
+  visibility: hidden;
+  animation: reveal 0s 3s forwards;
+}
+@keyframes reveal {
+  to {
+    visibility: visible;
+  }
+}
+
+/* ---- App shell --------------------------------------------------------------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+/* One layer per theme, crossfaded. The flat gradient on top keeps card text readable on bright photos. */
+.backdrop__dark,
+.backdrop__light {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: opacity 0.6s var(--ease);
+}
+.backdrop__dark {
+  background-image:
+    linear-gradient(oklch(0.15 calc(0.012 * var(--tint-c)) var(--hue) / var(--photo-dim)) 0 100%), var(--photo-dark);
+}
+.backdrop__light {
+  opacity: 0;
+  background-image:
+    linear-gradient(oklch(0.97 calc(0.004 * var(--tint-c)) var(--hue) / var(--photo-wash)) 0 100%), var(--photo-light);
+}
+[data-theme="light"] .backdrop__light {
+  opacity: 1;
+}
+[data-theme="light"] .backdrop__dark {
+  opacity: 0;
+}
+
+.shell {
+  position: relative;
+  z-index: 1;
+  min-height: 100dvh;
+  padding: 10px 10px 96px;
+}
+.shell__side {
+  display: none;
+}
+@media (width >= 761px) {
+  .shell {
+    --side: var(--side-rail);
+    padding: var(--frame) var(--frame) 0 calc(var(--frame) * 2 + var(--side));
+  }
+  .shell__side {
+    display: flex;
+    position: fixed;
+    top: var(--frame);
+    left: var(--frame);
+    bottom: var(--frame);
+    width: var(--side);
+    z-index: 30;
+  }
+}
+@media (width >= 1280px) {
+  :root:not([data-sidebar="collapsed"]) .shell {
+    --side: var(--side-w);
+  }
+}
+.shell__main {
+  max-width: var(--max);
+}
+
+/* Sidebar: full (≥1280, not collapsed) vs icon rail (761–1279, or collapsed). */
+.rail-only {
+  display: none !important;
+}
+@media (width >= 761px) and (width < 1280px) {
+  .full-only {
+    display: none !important;
+  }
+  .rail-only {
+    display: flex !important;
+  }
+  .side-item {
+    justify-content: center;
+    padding-inline: 0 !important;
+  }
+}
+@media (width >= 1280px) {
+  [data-sidebar="collapsed"] .full-only {
+    display: none !important;
+  }
+  [data-sidebar="collapsed"] .rail-only {
+    display: flex !important;
+  }
+  [data-sidebar="collapsed"] .side-item {
+    justify-content: center;
+    padding-inline: 0 !important;
+  }
+}
+/* Hover label for rail icons */
+.rail-tip {
+  display: none;
+}
+@media (width >= 761px) and (width < 1280px) {
+  .side-item:hover .rail-tip,
+  .side-item:focus-visible .rail-tip {
+    display: block;
+  }
+}
+@media (width >= 1280px) {
+  [data-sidebar="collapsed"] .side-item:hover .rail-tip,
+  [data-sidebar="collapsed"] .side-item:focus-visible .rail-tip {
+    display: block;
+  }
+}
+
+/* Today grid --------------------------------------------------------------- */
+.today-grid {
+  display: grid;
+  gap: var(--gap);
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "clock" "greet" "focus" "goals" "habit" "plan" "water" "cal" "quote" "photo";
+}
+@media (width >= 761px) {
+  .today-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas:
+      "clock greet"
+      "quote quote"
+      "cal   cal"
+      "goals focus"
+      "habit habit"
+      "water photo"
+      "plan  plan";
+  }
+}
+@media (width >= 1000px) {
+  .today-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-areas:
+      "clock cal   cal"
+      "greet cal   cal"
+      "quote quote quote"
+      "goals habit habit"
+      "focus plan  plan"
+      "water photo photo";
+  }
+}
+@media (width >= 1280px) {
+  .today-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-areas:
+      "clock quote cal   cal"
+      "greet quote cal   cal"
+      "goals focus habit habit"
+      "water photo plan  plan";
+  }
+}
+
+/* Motion ------------------------------------------------------------------- */
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes word-in {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+/* Equaliser bars on the soundscape that is playing. */
+@keyframes eq {
+  from {
+    transform: scaleY(0.35);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+.rise-in {
+  animation: rise-in 0.5s var(--ease) both;
+  animation-delay: calc(var(--i, 0) * 45ms);
+}
+.word-in {
+  display: inline-block;
+  animation: word-in 0.45s var(--ease) both;
+  animation-delay: calc(var(--w, 0) * 40ms);
+}
+.pop-in {
+  animation: pop-in 0.16s var(--ease) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Same rules for Settings > Appearance > Motion: Calm. */
+[data-motion="calm"] *,
+[data-motion="calm"] *::before,
+[data-motion="calm"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+}
+
+/* Recharts: kill default focus outline on the svg wrapper */
+.recharts-wrapper:focus,
+.recharts-surface:focus {
+  outline: none;
+}
+
+/* iOS Safari zooms the page when a text box smaller than 16px gets the focus. */
+@media (width < 761px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
